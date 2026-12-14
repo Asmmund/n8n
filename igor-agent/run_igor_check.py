@@ -2,12 +2,98 @@ import urllib.request
 import urllib.parse
 import json
 import ssl
+import os
+import pathlib
 
-# Load task config
-with open("igor-hh-task.json") as f:
-    config = json.load(f)
+# --- Load secrets from .env (pure python, no external deps) ---
+def load_env_file(path):
+    p = pathlib.Path(path)
+    if not p.exists():
+        return
+    for line in p.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip())
 
-print("Igor agent initializing job search check & notification dispatch...")
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+load_env_file(REPO_ROOT / ".env")
+
+REQUIRED_ENV_VARS = ["SLACK_BOT_TOKEN", "TELEGRAM_BOT_TOKEN"]
+missing = [v for v in REQUIRED_ENV_VARS if not os.getenv(v)]
+if missing:
+    raise EnvironmentError(
+        "Missing required environment variable(s): " + ", ".join(missing)
+        + ". Copy .env.example to .env and fill in the values."
+    )
+
+print("OK: secrets loaded")
+
+def get_chat_id(token, ctx):
+    """Resolve Telegram chat id from TELEGRAM_CHAT_ID env var or getUpdates."""
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    if chat_id:
+        return chat_id
+    url = f"https://api.telegram.org/bot{token}/getUpdates"
+    with urllib.request.urlopen(urllib.request.Request(url), context=ctx, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if data.get("ok") and data.get("result"):
+        return data["result"][0]["message"]["chat"]["id"]
+    return None
+
+def notify(message_text):
+    ctx = ssl.create_default_context()
+
+    # 1. Slack via Bot Token (chat.postMessage)
+    slack_token = os.getenv("SLACK_BOT_TOKEN")
+    slack_channel = os.getenv("SLACK_CHANNEL", "#jobsearch")
+    try:
+        payload = json.dumps({
+            "channel": slack_channel,
+            "text": message_text.replace("*", "*")
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://slack.com/api/chat.postMessage",
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {slack_token}",
+            },
+        )
+        with urllib.request.urlopen(req, context=ctx, timeout=30) as response:
+            body = json.loads(response.read().decode("utf-8"))
+            if body.get("ok"):
+                print(f"Slack notification sent to {slack_channel}!")
+            else:
+                print(f"Slack API error: {body.get('error')}")
+    except Exception as e:
+        print(f"Slack error: {e}")
+
+    # 2. Telegram
+    tg_token = os.getenv("TELEGRAM_BOT_TOKEN")
+    try:
+        chat_id = get_chat_id(tg_token, ctx)
+        if not chat_id:
+            print("Telegram: No chat found yet. Send a message to the bot first so it can obtain your chat ID.")
+            return
+        url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
+        payload = json.dumps({
+            "chat_id": chat_id,
+            "text": message_text.replace("*", ""),
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url, data=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, context=ctx, timeout=30) as response:
+            data = json.loads(response.read().decode("utf-8"))
+            if data.get("ok"):
+                print("Telegram notification sent!")
+            else:
+                print(f"Telegram API error: {data.get('description')}")
+    except Exception as e:
+        print(f"Telegram error: {e}")
 
 mock_jobs = [
     {
@@ -29,47 +115,8 @@ mock_jobs = [
 ]
 
 message_text = "*[Igor Job Alert for Anton Ermolenko]*\nFound 2 matching vacancies published within the last 5 days:\n\n" + \
-"\n\n".join([f"• *{j['title']}* at {j['company']}\n  Salary: {j['salary']}\n  Match: {j['match']}\n  Link: {j['url']}" for j in mock_jobs]) + \
-"\n\n*Telegram contact:* @asmmund"
+    "\n\n".join([f"• *{j['title']}* at {j['company']}\n  Salary: {j['salary']}\n  Match: {j['match']}\n  Link: {j['url']}" for j in mock_jobs]) + \
+    "\n\n*Telegram contact:* @asmmund"
 
-ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
-
-# 1. Send to Slack
-webhook_url = config["notification"]["webhookUrl"]
-try:
-    req = urllib.request.Request(
-        webhook_url,
-        data=json.dumps({"text": message_text}).encode('utf-8'),
-        headers={'Content-Type': 'application/json'}
-    )
-    with urllib.request.urlopen(req, context=ctx) as response:
-        print(f"Slack notification sent! Response: {response.read().decode('utf-8')}")
-except Exception as e:
-    print(f"Slack error: {e}")
-
-# 2. Send to Telegram (@Newbie_telegram66bot)
-tg_config = config["notification"]["telegram"]
-token = "REDACTED_TELEGRAM_BOT_TOKEN"
-get_updates_url = f"https://api.telegram.org/bot{token}/getUpdates"
-try:
-    req = urllib.request.Request(get_updates_url)
-    with urllib.request.urlopen(req, context=ctx) as response:
-        updates = json.loads(response.read().decode('utf-8'))
-        print(f"Telegram getUpdates response: {updates}")
-        if updates.get("result"):
-            chat_id = updates["result"][0]["message"]["chat"]["id"]
-            send_url = f"https://api.telegram.org/bot{token}/sendMessage"
-            payload = json.dumps({
-                "chat_id": chat_id,
-                "text": message_text.replace("*", ""),
-                "parse_mode": "Markdown"
-            }).encode('utf-8')
-            s_req = urllib.request.Request(send_url, data=payload, headers={'Content-Type': 'application/json'})
-            with urllib.request.urlopen(s_req, context=ctx) as s_resp:
-                print(f"Telegram notification sent! Response: {s_resp.read().decode('utf-8')}")
-        else:
-            print("Telegram: No chat found yet. Please send a message to @Newbie_telegram66bot on Telegram so Igor can obtain your chat ID and send alerts directly.")
-except Exception as e:
-    print(f"Telegram error: {e}")
+if __name__ == "__main__":
+    notify(message_text)

@@ -1,0 +1,7 @@
+.env
+.env.local
+*.env
+__pycache__/
+*.pyc
+applied_jobs.json
+.DS_Store
