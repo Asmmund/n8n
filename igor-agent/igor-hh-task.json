@@ -1,0 +1,31 @@
+{
+  "agent": "igor",
+  "task": "hh.ru job scraping & slack notification workflow",
+  "hh": {
+    "login": "REDACTED_PHONE",
+    "status": "credentials provided"
+  },
+  "targetCriteria": {
+    "roles": [
+      "Delivery Manager",
+      "Solution Manager",
+      "Product Owner",
+      "IT Project Manager",
+      "Technical Project Manager",
+      "Team Lead",
+      "AI Product Manager"
+    ],
+    "publishedWithinDays": 5,
+    "location": "Moscow / Remote / Hybrid"
+  },
+  "notification": {
+    "platform": "Slack & Telegram",
+    "webhookUrl": "https://hooks.slack.com/services/REDACTED_WEBHOOK_URL",
+    "botToken": "REDACTED_BOT_TOKEN",
+    "telegram": {
+      "botUsername": "@Newbie_telegram66bot",
+      "botToken": "REDACTED_TELEGRAM_BOT_TOKEN",
+      "recipient": "@asmmund"
+    }
+  }
+}

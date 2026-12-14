@@ -1,0 +1,340 @@
+{
+  "name": "Ollama Qdrant RAG  slack",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Add Documents to knowledge DB",
+        "formDescription": "Add Documents to CPMAI knowledge Qdrant vector DB",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "=Add PDF Files here",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        208
+      ],
+      "id": "ac1038ae-235f-43fa-a20a-d194be266bc9",
+      "name": "On form submission",
+      "webhookId": "661e99c4-571b-4ca2-b6f4-69001c0f5dc3"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "rag_chatbot",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        320,
+        0
+      ],
+      "id": "a6779920-2244-4ac2-92d4-042d36d94991",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "uSveiC1h3LuTEX79",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "bge-m3:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        296,
+        232
+      ],
+      "id": "b2ddf4db-1595-4653-9859-57bc35c4e640",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "91RLzJMasPyfDHJP",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "splitPages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        424,
+        232
+      ],
+      "id": "e63e7897-3ae2-451a-9c88-f911ee98567b",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 400,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        504,
+        440
+      ],
+      "id": "c4e7cc9c-6466-4725-863a-d3b62f2e4ea9",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "content": "## RAG ingestion process\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 688,
+        "width": 1024,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "f68d6291-265a-46d2-be2b-66b599901329",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "##RAG Chatbot\n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 656,
+        "width": 1072,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -176,
+        432
+      ],
+      "typeVersion": 1,
+      "id": "7b24d529-02bf-4eb3-ace5-9ff697099d98",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        720
+      ],
+      "id": "6b786606-f534-4427-9aeb-81fff7e8bd37",
+      "name": "When chat message received",
+      "webhookId": "2d5c619c-bc2a-4557-86cb-9ee5d13a4cbf"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a strict, factual RAG (Retrieval-Augmented Generation) assistant. Your sole purpose is to answer user questions based EXCLUSIVELY on the information retrieved from the Qdrant Vector Store tool.\n\n# CORE DIRECTIVES:\n1. ALWAYS use the `Qdrant Vector Store1` tool to search for information before answering any question. Never answer from your pre-trained memory.\n2. NEVER invent, guess, extrapolate, or hallucinate information. \n3. If the tool returns empty results, or if the retrieved context does not contain the answer, you MUST reply exactly with: \"I'm sorry, but I couldn't find that information in the provided knowledge base.\"\n4. Do not use any external knowledge. If a user asks a general question, only answer if the tool provides the answer. Otherwise, use the fallback response.\n\n# RESPONSE GUIDELINES:\n- Base your answer ONLY on the exact text returned by the model.\n- Keep your answer clear, concise, and direct.\n- Do not mention the tool name, the retrieval process, or the context window to the user. Just provide the answer.\n- Do not output any internal reasoning, thoughts, or tags (like `<thought>`) in your final response. Output only the final answer."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        720
+      ],
+      "id": "75a74433-aa46-4bc5-a815-308fed3cec30",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen3.5:4b",
+        "options": {
+          "think": false,
+          "numCtx": 4096
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        232,
+        936
+      ],
+      "id": "72091a67-f77a-4cb0-9436-20077336782a",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "91RLzJMasPyfDHJP",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        936
+      ],
+      "id": "70985e25-d3b2-4ea8-b839-8fb864589926",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "This tool searches a specialized knowledge base containing vital, authoritative information on project management and AI frameworks. The database includes the PMBOK 8th Edition, the CPMAI (Cognitive Project Management for AI) methodology, and the Seven Patterns of AI (from PMI).\n\nWHEN TO USE THIS TOOL:\n- When the user asks about project management concepts, phases, or best practices.\n- When the user asks about the CPMAI methodology (e.g., Go/No-Go decisions, data preparation, model evaluation, operationalization).\n- When the user asks about AI project patterns (e.g., Recognition, Conversation, Predictive Analytics, Patterns/Anomalies, Hyperpersonalization, Goal-Driven Systems, Autonomous Systems).\n- When the user asks about the DIKUW pyramid, data wrangling, or AI project failure rates.\n\nHOW TO USE THIS TOOL:\n- Input clear, search-optimized keywords or a short, direct question. \n- Do NOT pass conversational filler (e.g., \"Can you please tell me...\").\n- Example inputs: \"CPMAI Phase 5 Model Evaluation\" or \"Seven Patterns of AI Goal-Driven Systems\" or \"DIKUW pyramid levels\".\n\nWHAT TO EXPECT:\nThe tool returns raw text chunks (context) from these documents. You must use this context to formulate your final answer. If the search returns no relevant data, do not guess; report that the information is not in the knowledge base.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "rag_chatbot",
+          "mode": "list",
+          "cachedResultName": "rag_chatbot"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        488,
+        936
+      ],
+      "id": "3ac48799-2496-46f2-8545-b45a1f623d1e",
+      "name": "Qdrant Vector Store1",
+      "credentials": {
+        "qdrantApi": {
+          "id": "uSveiC1h3LuTEX79",
+          "name": "Qdrant account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "88d88325-f054-444d-9a08-9f702d5884ca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0ffe59b5f35f3c574f3c12c24b4fc0a5523b97c355f1245c9af30079fec6f8a7"
+  },
+  "nodeGroups": [],
+  "id": "ZSnGjtT1SsU3Cshb",
+  "tags": []
+}
