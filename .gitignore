@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 applied_jobs.json
 .DS_Store
+headhunter-mcp-server/venv/
+test_hh_client.py
