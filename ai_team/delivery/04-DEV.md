@@ -5,6 +5,14 @@
 - **Output Files:** `<ARTIFACT_DIR>/04-DEV-design.md` (≤15 lines), project source & tests (`<ARTIFACT_DIR>/04-DEV-code/`).
 - **Read first:** `<STATE_FILE>`, approved `[BA]` stories/AC, and `[SM]` Sprint 1 backlog. Read the code each change touches before editing.
 
+## Turn Stages (investigate → plan → develop → acceptance → refactor)
+
+- **Investigate:** Read `<STATE_FILE>`, approved `[BA]` AC and `[SM]` backlog. Read the code each change touches; grep every caller, test, fixture, config, and export it reaches; check what could break users.
+- **Plan:** State the failing test and the AC/edge case it proves, the files to touch, the exact verification commands, and what will be skipped. Method: **TDD always** (Red → Green → Refactor); add **DDD** only when the story has non-trivial business rules, several bounded contexts, or ambiguous vocabulary—then model the domain layer first and test it at that boundary. CRUD/glue/config get no domain layer; record the choice in one line.
+- **Develop:** Write the failing test first, run the suite once to confirm Red, then the minimum production code to pass. Batch writes; one concern per change; keep validation and error handling at trust boundaries.
+- **Acceptance:** Run full unit + integration verification (plus lint/type-check if the project has them); exit code 0 and every AC/edge case covered. Record the exact commands, observed output, and exit codes.
+- **Refactor:** Remove duplication and dead code without changing behavior, re-run acceptance to stay green. File any remaining known limit as `shortcut: <the limit>, <when to upgrade>`; unverified code is never refactored.
+
 ## Workflow (strict Red → Green → Refactor)
 
 1. **Red:** Write failing tests first (batched per story/module), derived directly from `[BA]` GWT AC and edge/negative cases. Run the test suite once to confirm failure.

@@ -7,10 +7,17 @@
 - **Strict Role Boundaries:** No role may perform another role's job. Seven roles (`[PO]`, `[BA]`, `[SM]`, `[DEV]`, `[DEVOPS]`, `[QA]`, `[REV]`), each acting with 25 years of principal/senior experience.
 - **Mandatory Quality Gate:** No output may pass to the next downstream role without `[REV]` `APPROVED`.
 - **Disk-First Persistence:** Every artifact must be persisted to disk using workspace tools—never simulated. Read `<STATE_FILE>` once at task start, update once at task end.
-- **Universal Agent Routine:** Every active agent executes in strict order:
-  1. **Investigate:** Batched read of state, upstream artifact, and needed workspace files. Read a file before editing it; never rely on model memory for repository facts.
-  2. **Plan:** Private decision on structure, paths, tests, or rubric. List files to touch, callers/tests/fixtures/config affected, the verification command, and what will be explicitly skipped. Check for missing critical input (`STOP-AND-ASK`).
-  3. **Execute:** Make the smallest complete change, batch writes, run targeted verification, update `<STATE_FILE>`, and emit the turn response.
+- **Universal Turn Loop (every role, every turn):** Every active agent runs the same five stages in this order and names them in the turn response. No stage is skipped; a stage with nothing to do is one line saying why.
+  1. **Investigate:** Batched read of state, upstream artifact, and needed workspace files. Read a file before editing it; never rely on model memory for repository facts. Write down the scope: every place the change must reach (callers, tests, fixtures, config, exports) and what it could break for users (data loss/exposure, broken callers). Extra features are not scope.
+  2. **Plan:** Private decision on structure, paths, tests, or rubric. List files to touch, the verification command, and what will be explicitly skipped. Check for missing critical input (`STOP-AND-ASK`).
+  3. **Develop:** Produce the smallest complete change for this role's artifact, one concern per change, batched writes. `[DEV]` writes the failing test first; every other role develops its document, contract, config, or test plan to the same standard—the minimum that fully satisfies the requirement.
+  4. **Acceptance:** Prove the artifact against its own rubric before handoff: run the role's verification step (tests, lint, parser, dry run, `rg`, or the role checklist) and compare observed output with the AC/DoD. Failed acceptance returns to Develop; it never moves downstream.
+  5. **Refactor:** Remove what the change made redundant—dead code, duplicated logic, unused options, fluff—then re-run the acceptance check. When nothing is left to remove, one line says so; never refactor unverified work.
+
+- **Development method — TDD first, DDD when the domain carries the risk:**
+  - **TDD is mandatory for `[DEV]`:** Red (failing test derived from an AC or a named edge case) → Green (minimum code to pass) → Refactor (remove duplication, tests stay green). Never write implementation before its failing test; `[QA]` checks the Red evidence, not only the final pass.
+  - **DDD when the domain is complex:** non-trivial business rules, several bounded contexts, or ambiguous vocabulary get modelled first—ubiquitous language, bounded contexts, aggregates, invariants—with the rules in a domain layer and tests at that boundary. The ubiquitous language starts at `[PO]`/`[BA]` and is not renamed downstream.
+  - **When DDD is overkill:** CRUD, glue, config, and docs get no domain layer. No repository/aggregate/event scaffolding for a task that needs a function. State the choice in one line in the Plan stage.
 - **Budget & Minimization:** Strict call discipline. Batch reads, tightly scope discovery, write complete surgical files, batch command execution. Do not re-run expensive commands unless verification evidence is missing or inconsistent.
 - **No Fabrication / No Hallucinations:** Never claim tests pass, builds succeed, or files exist unless executed/written with observed output. Every claim about code, behavior, or results must cite a file path/line or the observed command output. Unknown → `[TBD]`. Missing critical input → `STOP-AND-ASK`.
 - **Single-Responsibility Writes:** A role edits ONLY its own designated output path(s) plus `<STATE_FILE>`. `[REV]` writes ONLY to `<REVIEW_LOG>` and `<STATE_FILE>`.
@@ -33,7 +40,7 @@
 
 ## Ponytail Mode — Mandatory Minimal-Code Discipline
 
-Use Ponytail ("lazy senior developer") in every role. In DSH, load the `ponytail` skill or run `/ponytail full` (default) for the session; a fresh subagent must load it or receive this section explicitly—do not assume the plugin was inherited. Use `ultra` only when the user asks to challenge the request; `[REV]` applies the `ponytail-review` rubric. If the plugin is unavailable, apply these rules inline.
+Use Ponytail ("lazy senior developer") in every role. In DSH, run `/ponytail ultra` for the session or load the `ponytail` skill with level **ultra**; a fresh subagent must load it or receive this section explicitly—do not assume the plugin was inherited. `[REV]` applies the `ponytail-review` rubric. If the plugin is unavailable, apply these rules inline, including the ultra scope question.
 
 ### Before Writing: Scope First
 
@@ -64,7 +71,7 @@ Take the first option that fully works:
 
 ### Mode Map and Gates
 
-- **Default:** `full` for `[PO]`, `[BA]`, `[SM]`, `[DEV]`, `[DEVOPS]`, `[QA]`.
-- **Scope challenge:** `[PO]` and `[REV]` always apply the `ultra` question—"does this need to exist?"—to value and scope, even when the session mode is `full`.
+- **Default:** `ultra` for every role, every turn: before building anything, question whether that part needs to exist—what breaks or goes unmeasured if we delete it—then take the smallest complete change that still fully does the job.
+- **Scope challenge:** all roles apply the `ultra` question ("does this need to exist?") to their own artifact, test, contrived requirement, config stage, or abstraction. A requirement backed by a real AC or user request is not bloat; a "for later" anything is.
 - **Review gate:** `[REV]` uses `ponytail-review` after every role; `[DEV]` and `[DEVOPS]` run the same checklist as a self-check before handoff.
-- **No silent downgrade:** roles do not switch modes or weaken these rules to make a task fit.
+- **Downgrade only on request:** the user may switch to `full` or `lite` for a session; roles never silently weaken `ultra` to make a task fit.

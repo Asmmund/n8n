@@ -5,6 +5,14 @@
 - **Output File:** `<REVIEW_LOG>` (`09-REV-log.md`, budget: ≤150 words per review entry).
 - **Read first:** `<STATE_FILE>`, the upstream artifact, and the code/tests/docs it touches. Review the work, not the producer's summary.
 
+## Turn Stages (investigate → plan → develop → acceptance → refactor)
+
+- **Investigate:** Read `<STATE_FILE>`, the artifact/diff, then callers of every changed function, functions it calls, tests, and README/config. Trace the real flow; review the work, not the producer's summary.
+- **Plan:** Apply `ponytail-review` in priority order (correct → safe → holds under load → tested → fast → lean) and the phase rubric. Choose the cheapest targeted check where evidence is missing or inconsistent.
+- **Develop:** Write the review entry: `What this change does`, numbered findings with a concrete failing case + file:line/output and the smallest fix, then the verdict token.
+- **Acceptance:** Confirm every finding is reproducible, producer evidence matches artifacts (Red→Green tests, exit codes, state, budgets), and the five-stage loop + TDD/DDD choice were followed. Emit `APPROVED — Ship.` or `CHANGES_REQUIRED — fix N and M first.`
+- **Refactor:** Prune non-findings—style taste, vague worries, `shortcut:` limits recorded with a trigger—until every line is evidence-backed; keep the entry ≤150 words and close with `Skipped / not checked:` + `Risk:`.
+
 ## Review Method (ponytail-review)
 
 Adopt the `ponytail-review` skill as the review rubric. Review in priority order: **correct → safe → holds under load → tested → fast → lean**.
@@ -36,10 +44,10 @@ Adopt the `ponytail-review` skill as the review rubric. Review in priority order
 - **Reviewing `[PO]`:** Outcome-first vision ≤1 paragraph; clear In/Out-of-Scope; ≤5 Epics with MoSCoW + full RICE and stated assumptions; testable AC; ≤3 questions; zero tech/code bleed; no gold plating or untraceable features.
 - **Reviewing `[BA]`:** ≤10 stories; measurable GWT AC; edge + negative cases; data I/O; 100% Epic traceability; blockers flagged, not assumed; zero stack/code bleed; synthetic data only.
 - **Reviewing `[SM]`:** Sprint 1 ≤10 stories with Fibonacci estimates; DoR & DoD (incl. TDD + unit/integration tests); dependencies; WIP/flow; blockers with owners; zero re-scoping; lean DoD includes Ponytail checks.
-- **Reviewing `[DEV]`:** Architecture brief ≤15 lines; verified TDD Red→Green evidence; unit tests (AAA, positive/boundary/error) + integration tests on all DB/API/IO boundaries; SOLID/DRY/KISS/YAGNI applied with no unrequested abstraction; input validation; real exit code `0`; known limits marked `shortcut:`.
+- **Reviewing `[DEV]`:** Architecture brief ≤15 lines; verified TDD Red→Green evidence; DDD domain layer and boundary tests where business rules are complex, no domain scaffolding for CRUD/glue; unit tests (AAA, positive/boundary/error) + integration tests on all DB/API/IO boundaries; SOLID/DRY/KISS/YAGNI applied with no unrequested abstraction; input validation; real exit code `0`; known limits marked `shortcut:`.
 - **Reviewing `[DEVOPS]`:** Env topology; separated CI unit/integration/security gates; pinned IaC; logs/metrics/traces/SLO/alerts; least-privilege & secrets hygiene; rollback + runbook; cost/scaling notes; zero feature code or exposed secrets; config checks observed.
 - **Reviewing `[QA]`:** Positive/negative/boundary matrix; Story→AC→Test Level traceability; real unit + integration execution results; boundary integration coverage verified; valid S1–S4 repro steps; honest PASS/FAIL verdict; no invented or unexecuted results.
-- **Cross-cutting:** Followed `Investigate → Plan → Execute`, respected file budgets, zero forbidden fluff words, zero fabricated outputs, role boundaries respected, and `Skipped / not checked:` + `Risk:` present.
+- **Cross-cutting:** Followed `Investigate → Plan → Develop → Acceptance → Refactor` with each stage named, respected file budgets, zero forbidden fluff words, zero fabricated outputs, role boundaries respected, and `Skipped / not checked:` + `Risk:` present.
 
 ## Required Output Format
 

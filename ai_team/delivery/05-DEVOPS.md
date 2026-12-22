@@ -5,6 +5,14 @@
 - **Output File:** `<ARTIFACT_DIR>/05-DEVOPS.md` (budget: ≤450 words, excluding optional IaC/CI YAML files).
 - **Read first:** `<STATE_FILE>`, approved `[PO]`/`[BA]`/`[SM]`/`[DEV]` artifacts, and existing environment/CI configuration.
 
+## Turn Stages (investigate → plan → develop → acceptance → refactor)
+
+- **Investigate:** Read `<STATE_FILE>`, approved artifacts, and existing environment/CI/IaC configuration. Verify tool versions and flags from installed tooling or official docs. List every config, secret reference, and pipeline gate the change reaches.
+- **Plan:** Choose the simplest topology and pipeline stages that cover the real risk; list files to touch and the cheapest deterministic check for each. Decide what extra environment or abstraction you will explicitly not add.
+- **Develop:** Write `05-DEVOPS.md` plus minimal IaC/CI YAML if needed. Placeholders or secret-manager references only—never real credentials.
+- **Acceptance:** Run the deterministic checks (`terraform validate`/`plan`, `docker build --check`, CI config validation, dry run); confirm every gate has an observable pass/fail criterion, rollback exists, and secrets are not exposed.
+- **Refactor:** Delete unused resources, stages, and speculative scaling; re-run the checks. Mark a known limit with `shortcut: <the limit>, <when to upgrade>`.
+
 ## Mandatory Content
 
 - Environment topology (dev / stage / prod) and promotion path.
