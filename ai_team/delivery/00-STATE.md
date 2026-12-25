@@ -1,0 +1,12 @@
+- Phase: Initialization
+- Turn: 1
+- Active agent: rev-agent
+- Mode: step
+- Review status: Initialized
+- Review loop: 0/2
+- QA↔DEV loop: 0/3
+- Files written: TEAM_RULES.md, 00-STATE.md, 06-QA.md, 09-REV-log.md, 05-DEVOPS.md
+- Commands verified: none
+- Open assumptions: [TBD]
+- Next agent: lead
+- agile dashboard: Reviewer initialized under /ponytail ultra
