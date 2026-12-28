@@ -1,5 +1,6 @@
 STATE
 - Phase: Discovery
+- PRD: template created; project PRD `00-PRD.md` required at kickoff and user approval pending before downstream work
 - Turn: 3
 - Active agent: [SM]
 - Mode: step
