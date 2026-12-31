@@ -3,10 +3,11 @@
 > Single source of truth for scope and requirements. Owned by `[PO]` with `[BA]` input; reviewed by `[REV]`; approved by the user before BA/SM/DEV work starts. Update in place with version + date when scope changes.
 
 - **Version:** 0.1 (draft) — YYYY-MM-DD
-- **Status:** Draft | In review | Approved by <user> on YYYY-MM-DD
+- **Status:** Draft | Quality review | Ready for user approval | Approved by <user> on YYYY-MM-DD
 - **Project:** <name and one-line goal>
 - **Workspace/Repo:** <path or URL>
 - **Hard constraints:** <deadline, compliance, budget, or none beyond repo conventions>
+- **Tooling check:** Ponytail ☐  Grill-me ☐  Graphify ☐ (all required before kickoff; if missing, ask user to install)
 
 ## 1. Problem Statement
 What problem exists, for whom, and why now. Cite evidence or mark `[ASSUMPTION]`/`[TBD]`.
@@ -35,14 +36,15 @@ Security, privacy, accessibility, performance, reliability, observability, compl
 Known stack/runtime, deadlines, compliance, budget, external systems, and dependencies.
 
 ## 8. Assumptions, Risks & Open Questions
-- **Assumptions:** `[ASSUMPTION]` items and what would invalidate them.
+- **Confirmed answers:** decisions confirmed by the user during `/grill-me`, with date/source.
+- **Open questions:** unanswered items with owner and needed-by date. Ask the user; do not assume or invent facts. Unresolved items block approval (`[BLOCKER]`).
 - **Risks:** likelihood/impact and mitigation.
-- **Open questions:** owner and needed-by date (keep to critical blockers).
 
-## 9. Approval & Change Log
-- **User approval:** <name/date or `[TBD]`>
-- **Reviewer (`[REV]`):** <verdict and date or `[TBD]`>
+## 9. Pre-Approval Quality Gate & Change Log
+- **Tooling check:** Ponytail, `/grill-me`, and `/graphify` confirmed available before work started (or user approved installation).
+- **Reviewer (`[REV]`) audit:** checked against the PRD template and best practices before user approval — evidence-based claims, measurable metrics, minimal scope (Ponytail ultra), testable requirements, no invented facts, no secrets/personal data. Vague or duplicated content rewored into concrete wording. Unresolved questions sent to `[PO]`/`[BA]` to ask the user. Verdict + date: <verdict and date or `[TBD]`>
+- **User approval:** <name/date or `[TBD]` — only after the quality gate passes>
 - **Change log:** version, date, what changed, who approved.
 
 ---
-Rules: no secrets or personal data; synthetic examples only; no fabricated facts, metrics, APIs, or quotes; use `[ASSUMPTION]`/`[TBD]` for unknowns; keep scope minimal (Ponytail ultra: does this need to exist?).
+Rules: no secrets or personal data; synthetic examples only; no fabricated facts, metrics, APIs, or quotes; ask the user for missing information instead of assuming; keep scope minimal (Ponytail ultra: does this need to exist?).

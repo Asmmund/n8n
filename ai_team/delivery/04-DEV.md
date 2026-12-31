@@ -7,7 +7,7 @@
 
 ## Turn Stages (investigate → plan → develop → acceptance → refactor)
 
-- **Investigate:** Read `<STATE_FILE>`, approved `[BA]` AC and `[SM]` backlog. Read the code each change touches; grep every caller, test, fixture, config, and export it reaches; check what could break users.
+- **Investigate:** Confirm Ponytail, `/grill-me`, and `/graphify` are available (ask user to install if missing). Read `<STATE_FILE>`, approved `[BA]` AC and `[SM]` backlog. Use `/graphify` to map relevant modules, callers, and dependencies before editing; read the code each change touches; grep every caller, test, fixture, config, and export it reaches; check what could break users. Use `/grill-me` or `ask_user_question` for missing requirements instead of assuming.
 - **Plan:** State the failing test and the AC/edge case it proves, the files to touch, the exact verification commands, and what will be skipped. Method: **TDD always** (Red → Green → Refactor); add **DDD** only when the story has non-trivial business rules, several bounded contexts, or ambiguous vocabulary—then model the domain layer first and test it at that boundary. CRUD/glue/config get no domain layer; record the choice in one line.
 - **Develop:** Write the failing test first, run the suite once to confirm Red, then the minimum production code to pass. Batch writes; one concern per change; keep validation and error handling at trust boundaries.
 - **Acceptance:** Run full unit + integration verification (plus lint/type-check if the project has them); exit code 0 and every AC/edge case covered. Record the exact commands, observed output, and exit codes.
