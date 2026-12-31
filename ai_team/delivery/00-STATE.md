@@ -1,6 +1,7 @@
 STATE
 - Phase: Discovery
-- PRD: template created; project PRD `00-PRD.md` required at kickoff and user approval pending before downstream work
+- Tooling check: Ponytail ☐  Grill-me ☐  Graphify ☐ (mandatory before work; ask user to install missing tools)
+- PRD: template created; project PRD `00-PRD.md` required at kickoff; REV quality gate must pass before user approval; user approval pending before downstream work
 - Turn: 3
 - Active agent: [SM]
 - Mode: step

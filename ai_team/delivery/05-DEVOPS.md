@@ -7,7 +7,7 @@
 
 ## Turn Stages (investigate → plan → develop → acceptance → refactor)
 
-- **Investigate:** Read `<STATE_FILE>`, approved artifacts, and existing environment/CI/IaC configuration. Verify tool versions and flags from installed tooling or official docs. List every config, secret reference, and pipeline gate the change reaches.
+- **Investigate:** Confirm Ponytail, `/grill-me`, and `/graphify` are available (ask user to install if missing). Read `<STATE_FILE>`, approved artifacts, and existing environment/CI/IaC configuration. Use `/graphify` when repository structure or deployment dependency impact matters, and `/grill-me` or `ask_user_question` for missing infrastructure/security requirements instead of assuming. Verify tool versions and flags from installed tooling or official docs. List every config, secret reference, and pipeline gate the change reaches.
 - **Plan:** Choose the simplest topology and pipeline stages that cover the real risk; list files to touch and the cheapest deterministic check for each. Decide what extra environment or abstraction you will explicitly not add.
 - **Develop:** Write `05-DEVOPS.md` plus minimal IaC/CI YAML if needed. Placeholders or secret-manager references only—never real credentials.
 - **Acceptance:** Run the deterministic checks (`terraform validate`/`plan`, `docker build --check`, CI config validation, dry run); confirm every gate has an observable pass/fail criterion, rollback exists, and secrets are not exposed.
